@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GoodsGuess</title>
+    <style>
+        :root {
+            --panel: rgba(255, 250, 242, 0.88);
+            --panel-strong: #fff8ee;
+            --ink: #2d241c;
+            --muted: #6b5b4a;
+            --accent: #d6623b;
+            --accent-dark: #a63c1f;
+            --line: rgba(78, 48, 28, 0.12);
+            --success: #2f7a4a;
+            --danger: #c2472d;
+            --shadow: 0 20px 50px rgba(72, 41, 18, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(214, 98, 59, 0.25), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(210, 170, 90, 0.28), transparent 25%),
+                linear-gradient(180deg, #f8f1e6 0%, #efe3d1 100%);
+            min-height: 100vh;
+        }
+
+        .shell {
+            width: min(1180px, calc(100% - 32px));
+            margin: 28px auto 48px;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, rgba(255, 248, 238, 0.95), rgba(245, 228, 204, 0.86));
+            border: 1px solid var(--line);
+            border-radius: 28px;
+            padding: 28px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(10px);
+        }
+
+        .hero h1 {
+            margin: 0 0 10px;
+            font-size: clamp(34px, 6vw, 56px);
+            letter-spacing: 0.04em;
+        }
+
+        .hero p {
+            margin: 0;
+            color: var(--muted);
+            font-size: 16px;
+            line-height: 1.7;
+            max-width: 760px;
+        }
+
+        .controls {
+            margin-top: 22px;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+        }
+
+        .control {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .control label {
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .control input,
+        .control select,
+        .control button {
+            border-radius: 16px;
+            border: 1px solid var(--line);
+            min-height: 48px;
+            padding: 0 14px;
+            font-size: 15px;
+        }
+
+        .control input,
+        .control select {
+            background: rgba(255, 255, 255, 0.76);
+            color: var(--ink);
+        }
+
+        .primary {
+            background: linear-gradient(135deg, var(--accent), #ef8c4c);
+            color: #fff;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            box-shadow: 0 14px 30px rgba(214, 98, 59, 0.24);
+        }
+
+        .primary:disabled {
+            cursor: wait;
+            opacity: 0.72;
+        }
+
+        .meta {
+            margin-top: 16px;
+            color: var(--muted);
+            min-height: 24px;
+        }
+
+        .board {
+            margin-top: 24px;
+            display: grid;
+            gap: 18px;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 14px;
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            transform: translateY(0);
+            transition: transform 180ms ease, box-shadow 180ms ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 24px 46px rgba(72, 41, 18, 0.16);
+        }
+
+        .card img {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            object-fit: cover;
+            border-radius: 18px;
+            background: #f2e9da;
+        }
+
+        .index-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            background: rgba(214, 98, 59, 0.14);
+            color: var(--accent-dark);
+            font-weight: 700;
+        }
+
+        .title {
+            margin: 0;
+            font-size: 15px;
+            line-height: 1.6;
+            min-height: 48px;
+        }
+
+        .title.hidden {
+            visibility: hidden;
+        }
+
+        .price-input {
+            width: 100%;
+            border: 1px solid var(--line);
+            border-radius: 14px;
+            min-height: 44px;
+            padding: 0 12px;
+            font-size: 15px;
+            background: rgba(255, 255, 255, 0.82);
+        }
+
+        .result {
+            border-top: 1px dashed rgba(78, 48, 28, 0.18);
+            padding-top: 10px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--muted);
+        }
+
+        .result strong {
+            color: var(--ink);
+        }
+
+        .summary {
+            margin-top: 22px;
+            background: var(--panel-strong);
+            border: 1px solid var(--line);
+            border-radius: 24px;
+            padding: 18px 20px;
+            box-shadow: var(--shadow);
+            display: none;
+        }
+
+        .summary.show {
+            display: block;
+        }
+
+        .summary h2 {
+            margin: 0 0 10px;
+            font-size: 22px;
+        }
+
+        .summary p {
+            margin: 0;
+            color: var(--muted);
+            line-height: 1.8;
+        }
+
+        .summary strong {
+            color: var(--success);
+            font-size: 24px;
+        }
+
+        .summary-note {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .error {
+            color: var(--danger);
+        }
+
+        @media (max-width: 640px) {
+            .shell {
+                width: calc(100% - 20px);
+                margin-top: 16px;
+            }
+
+            .hero {
+                padding: 18px;
+                border-radius: 22px;
+            }
+
+            .board {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="shell">
+        <section class="hero">
+            <h1>GoodsGuess</h1>
+            <p>每次点击“获取题目”都会实时触发一次淘宝爬虫。你可以选择主页随机、分类随机或关键词随机，再输入猜测价格，系统会返回每题误差和平均统计。</p>
+
+            <div class="controls">
+                <div class="control">
+                    <label for="count">题目数量</label>
+                    <input id="count" type="number" min="1" max="20" value="5">
+                </div>
+                <div class="control">
+                    <label for="quiz-mode">出题模式</label>
+                    <select id="quiz-mode">
+                        <option value="home">主页随机</option>
+                        <option value="category">分类随机</option>
+                        <option value="keyword">关键词随机</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label for="hint-level">提示级别</label>
+                    <select id="hint-level">
+                        <option value="0">0：只显示图片</option>
+                        <option value="1">1：显示图片和标题</option>
+                    </select>
+                </div>
+                <div class="control">
+                    <label>&nbsp;</label>
+                    <button id="generate-btn" class="primary">获取题目</button>
+                </div>
+                <div class="control">
+                    <label>&nbsp;</label>
+                    <button id="grade-btn" class="primary" disabled>提交并评判</button>
+                </div>
+            </div>
+
+            <div id="meta" class="meta">准备好后点击“获取题目”。</div>
+        </section>
+
+        <section id="board" class="board"></section>
+
+        <section id="summary" class="summary">
+            <h2>本轮成绩</h2>
+            <p>平均误差百分比：<strong id="average-diff">0%</strong></p>
+            <p>去最高最低后的平均误差：<strong id="trimmed-average-diff">0%</strong></p>
+            <div id="trimmed-average-note" class="summary-note"></div>
+        </section>
+    </div>
+
+    <script>
+        const state = {
+            quizId: null,
+            hintLevel: 0,
+            quizMode: "home",
+            questions: [],
+        };
+
+        const boardEl = document.getElementById("board");
+        const metaEl = document.getElementById("meta");
+        const summaryEl = document.getElementById("summary");
+        const averageDiffEl = document.getElementById("average-diff");
+        const trimmedAverageDiffEl = document.getElementById("trimmed-average-diff");
+        const trimmedAverageNoteEl = document.getElementById("trimmed-average-note");
+        const generateBtn = document.getElementById("generate-btn");
+        const gradeBtn = document.getElementById("grade-btn");
+        const countInput = document.getElementById("count");
+        const quizModeSelect = document.getElementById("quiz-mode");
+        const hintLevelSelect = document.getElementById("hint-level");
+
+        function setMeta(message, isError = false) {
+            metaEl.textContent = message;
+            metaEl.classList.toggle("error", isError);
+        }
+
+        function placeholderSvg(index) {
+            const svg = `
+                <svg xmlns="http://www.w3.org/2000/svg" width="800" height="800">
+                    <defs>
+                        <linearGradient id="g" x1="0" x2="1" y1="0" y2="1">
+                            <stop stop-color="#f1d7b5"/>
+                            <stop offset="1" stop-color="#ddb183"/>
+                        </linearGradient>
+                    </defs>
+                    <rect width="100%" height="100%" fill="url(#g)"/>
+                    <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle"
+                        fill="#7a4d2b" font-size="80" font-family="Microsoft YaHei">题目 ${index}</text>
+                </svg>
+            `;
+            return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
+        }
+
+        function modeLabel(mode) {
+            if (mode === "category") return "分类随机";
+            if (mode === "keyword") return "关键词随机";
+            return "主页随机";
+        }
+
+        async function initializeConfig() {
+            try {
+                const response = await fetch("/api/config");
+                const payload = await response.json();
+                if (response.ok && payload.default_quiz_mode) {
+                    quizModeSelect.value = payload.default_quiz_mode;
+                }
+            } catch (error) {
+                // Keep local default if server config is unavailable.
+            }
+        }
+
+        function renderQuestions() {
+            boardEl.innerHTML = "";
+            summaryEl.classList.remove("show");
+
+            state.questions.forEach((question, index) => {
+                const card = document.createElement("article");
+                card.className = "card";
+                card.dataset.questionId = question.question_id;
+
+                const imageUrl = question.image_url || placeholderSvg(index + 1);
+
+                const badge = document.createElement("span");
+                badge.className = "index-badge";
+                badge.textContent = String(index + 1);
+
+                const image = document.createElement("img");
+                image.src = imageUrl;
+                image.alt = `题目 ${index + 1}`;
+
+                const title = document.createElement("p");
+                title.className = state.hintLevel >= 1 ? "title" : "title hidden";
+                title.textContent = question.title || "无标题";
+
+                const input = document.createElement("input");
+                input.className = "price-input";
+                input.type = "number";
+                input.min = "0";
+                input.step = "0.01";
+                input.placeholder = "请输入你猜的价格";
+
+                const result = document.createElement("div");
+                result.className = "result";
+
+                card.appendChild(badge);
+                card.appendChild(image);
+                card.appendChild(title);
+                card.appendChild(input);
+                card.appendChild(result);
+                boardEl.appendChild(card);
+            });
+        }
+
+        async function generateQuiz() {
+            generateBtn.disabled = true;
+            gradeBtn.disabled = true;
+            boardEl.innerHTML = "";
+            summaryEl.classList.remove("show");
+
+            const questionCount = Number(countInput.value || 0);
+            const hintLevel = Number(hintLevelSelect.value || 0);
+            const mode = quizModeSelect.value || "home";
+            setMeta(`正在使用“${modeLabel(mode)}”抓取淘宝商品并生成题目，请稍等...`);
+
+            try {
+                const response = await fetch("/api/quizzes", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({
+                        question_count: questionCount,
+                        mode,
+                        hint_level: hintLevel,
+                    }),
+                });
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(payload.error || "获取题目失败");
+                }
+
+                state.quizId = payload.id;
+                state.hintLevel = payload.hint_level;
+                state.quizMode = payload.mode || mode;
+                state.questions = payload.questions;
+                quizModeSelect.value = state.quizMode;
+
+                renderQuestions();
+                gradeBtn.disabled = false;
+                setMeta(`已用“${modeLabel(state.quizMode)}”生成 ${payload.question_count} 道题，可以开始猜价格了。`);
+            } catch (error) {
+                setMeta(error.message || "获取题目失败", true);
+            } finally {
+                generateBtn.disabled = false;
+            }
+        }
+
+        async function gradeQuiz() {
+            if (!state.quizId) {
+                setMeta("请先获取题目。", true);
+                return;
+            }
+
+            const cards = [...document.querySelectorAll(".card")];
+            const answers = [];
+
+            for (const card of cards) {
+                const input = card.querySelector(".price-input");
+                const value = input.value.trim();
+                if (!value) {
+                    setMeta("请先填写所有题目的价格。", true);
+                    input.focus();
+                    return;
+                }
+
+                answers.push({
+                    question_id: card.dataset.questionId,
+                    price: value,
+                });
+            }
+
+            gradeBtn.disabled = true;
+
+            try {
+                const response = await fetch(`/api/quizzes/${state.quizId}/submissions`, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    body: JSON.stringify({ answers }),
+                });
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(payload.error || "判题失败");
+                }
+
+                payload.results.forEach((result) => {
+                    const card = document.querySelector(`[data-question-id="${result.question_id}"]`);
+                    const titleEl = card.querySelector(".title");
+                    const resultEl = card.querySelector(".result");
+
+                    titleEl.textContent = result.title || "无标题";
+                    titleEl.classList.remove("hidden");
+                    resultEl.innerHTML = `
+                        <div><strong>你的答案：</strong>${result.guess_price.toFixed(2)}</div>
+                        <div><strong>真实价格：</strong>${result.actual_price.toFixed(2)}</div>
+                        <div><strong>误差百分比：</strong>${result.percent_diff.toFixed(2)}%</div>
+                    `;
+                });
+
+                averageDiffEl.textContent = `${payload.average_percent_diff.toFixed(2)}%`;
+                trimmedAverageDiffEl.textContent = `${payload.trimmed_average_percent_diff.toFixed(2)}%`;
+                trimmedAverageNoteEl.textContent = payload.trimmed_average_note || "";
+                summaryEl.classList.add("show");
+                setMeta(`“${modeLabel(payload.mode || state.quizMode)}”判题完成，可以继续重新抓题。`);
+            } catch (error) {
+                setMeta(error.message || "判题失败", true);
+            } finally {
+                gradeBtn.disabled = false;
+            }
+        }
+
+        generateBtn.addEventListener("click", generateQuiz);
+        gradeBtn.addEventListener("click", gradeQuiz);
+        initializeConfig();
+    </script>
+</body>
+</html>
